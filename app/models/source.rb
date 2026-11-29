@@ -27,7 +27,8 @@ class Source < ApplicationRecord
     first if first&.match?(/[\p{Extended_Pictographic}\p{So}\u{20E3}]/)
   end
 
-  def self.find_by_icon(icon)
+  # Not `find_by_icon`: that name is ActiveRecord's dynamic finder, which compares exactly.
+  def self.matching_icon(icon)
     normalized = normalize_icon(icon)
     return if normalized.blank?
 
@@ -70,6 +71,6 @@ class Source < ApplicationRecord
   def ensure_icon_unique
     return if icon.blank?
 
-    errors.add(:icon, :taken) if self.class.where.not(id: id).find_by_icon(icon)
+    errors.add(:icon, :taken) if self.class.where.not(id: id).matching_icon(icon)
   end
 end

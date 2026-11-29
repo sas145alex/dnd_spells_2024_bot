@@ -127,8 +127,8 @@ RSpec.describe Source do
     end
   end
 
-  describe ".find_by_icon" do
-    subject { described_class.find_by_icon(icon) }
+  describe ".matching_icon" do
+    subject { described_class.matching_icon(icon) }
 
     let!(:source) { create(:source, icon: "🧛‍♂️") }
     let(:icon) { "🧛‍♂" }
