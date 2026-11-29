@@ -26,6 +26,10 @@ class TelegramController < BaseTelegramController
     roll_callback_query
     search_filters_callback_query
     fav_callback_query
+    feat_legend_callback_query
+    feat_filters_callback_query
+    feat_filter_set_callback_query
+    feat_filter_clear_callback_query
   ]
 
   def start!(*_args)
@@ -164,8 +168,41 @@ class TelegramController < BaseTelegramController
   end
 
   def feat_callback_query(input_value = nil, *_args)
-    answer_params = BotCommands::FeatSearch.call(input_value: input_value, user: current_user)
-    edit_message :text, answer_params
+    answer_messages = BotCommands::FeatSearch.call(input_value: input_value, session: session, user: current_user)
+    process_answer_messages(answer_messages)
+  end
+
+  def feat_page_callback_query(page = nil, *_args)
+    answer_messages = BotCommands::FeatSearch.call(page: page, session: session, user: current_user)
+    process_answer_messages(answer_messages)
+  end
+
+  # Go Back must not replay the reset (the user may have picked filters again since), so it is
+  # remembered as the plain list page it lands on.
+  def feat_reset_callback_query(*_args)
+    @history_action_name = "feat_page_callback_query"
+    answer_messages = BotCommands::FeatSearch.call(reset_filters: true, session: session, user: current_user)
+    process_answer_messages(answer_messages)
+  end
+
+  def feat_legend_callback_query(page = nil, *_args)
+    answer_messages = BotCommands::FeatLegend.call(page: page)
+    process_answer_messages(answer_messages)
+  end
+
+  def feat_filters_callback_query(input_value = nil, *_args)
+    answer_messages = BotCommands::FeatFilters.call(input_value: input_value, session: session)
+    process_answer_messages(answer_messages)
+  end
+
+  def feat_filter_set_callback_query(input_value = nil, *_args)
+    answer_messages = BotCommands::FeatFilters.call(input_value: input_value, session: session, step: :toggle)
+    process_answer_messages(answer_messages)
+  end
+
+  def feat_filter_clear_callback_query(input_value = nil, *_args)
+    answer_messages = BotCommands::FeatFilters.call(input_value: input_value, session: session, step: :clear)
+    process_answer_messages(answer_messages)
   end
 
   def class_callback_query(input_value = nil, *_args)

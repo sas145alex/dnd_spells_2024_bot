@@ -104,6 +104,26 @@ RSpec.describe Mention::GenerateOptionsForSelect do
     end
   end
 
+  context "when mentionable klass is Feat" do
+    let(:mentionable_klass) { Feat }
+
+    let!(:mentionable_entity) { create(:feat, title: "Метка бури", source: create(:source, icon: "🤖")) }
+
+    it "shows the source icon" do
+      expect(subject).to eq([{id: mentionable_entity.id, text: "🤖 Метка бури"}])
+    end
+
+    it "loads the sources in one query" do
+      create_list(:feat, 2, source: create(:source, icon: "🐉"))
+      queries = []
+      callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('"sources"') }
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { subject }
+
+      expect(queries.size).to eq(1)
+    end
+  end
+
   context "when mentionable klas is WildMagic" do
     let(:mentionable_klass) { WildMagic }
 

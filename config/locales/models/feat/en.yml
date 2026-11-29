@@ -9,13 +9,6 @@ en:
         feat_group: "Group"
         min_level: "Min. level"
         requirement_kinds: "Requirement kinds"
-        categories:
-          general: "General"
-          origin: "Origin"
-          fighting_style: "Fighting Style"
-          epic_boon: "Epic Boon"
-          dark_gift: "Dark Gift"
-          dragonmark: "Dragonmark"
         requirements:
           none: "No special requirements"
           ability_score: "High ability score"

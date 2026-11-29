@@ -43,7 +43,8 @@ module BotCommands
       HTML
 
       inline_keyboard = options.in_groups_of(1, false)
-      inline_keyboard.append(links_to_pages(paged_spells))
+      page_links = links_to_pages(paged_spells)
+      inline_keyboard.append(page_links) if page_links.any?
       inline_keyboard.append([link_to_filters])
       inline_keyboard.append([link_to_sections])
       reply_markup = {inline_keyboard: inline_keyboard}

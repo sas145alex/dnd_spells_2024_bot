@@ -112,7 +112,13 @@ class Feat::Prefill < ApplicationOperation
   end
 
   def default_type_id(feat)
-    feat_types[Feat::CATEGORY_FEAT_TYPES[feat.category]]&.id
+    feat_types[Feat::CATEGORY_FEAT_TYPES[legacy_categories[feat.id]]]&.id
+  end
+
+  # The model ignores `category` (feat_type replaced it), but the column still holds the value the
+  # type started from, which tells an untouched type from one a person already corrected.
+  def legacy_categories
+    @legacy_categories ||= Feat.unscoped.pluck(:id, Arel.sql("feats.category")).to_h
   end
 
   def collect_anomalies(feat, parsed, anomalies)

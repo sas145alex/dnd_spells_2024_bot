@@ -6,6 +6,9 @@ class Feat < ApplicationRecord
   include WhoDidItable
   include PgSearch::Model
 
+  # Replaced by feat_type; the column is dropped once production stops reading it.
+  self.ignored_columns += %w[category]
+
   # What a feat's prerequisite is about, as printed in its header. Order is the display order:
   # ability_score = an ability score of 13+, spellcasting = Spellcasting / Pact Magic,
   # martial = Fighting Style / Weapon Mastery, proficiency = armor, shield or weapon training,
@@ -35,11 +38,10 @@ class Feat < ApplicationRecord
     length: {minimum: 5, maximum: 5000},
     if: :published?,
     allow_blank: true
-  validates :category, presence: true
   validates :min_level, numericality: {only_integer: true, in: 1..20}, allow_nil: true
   validate :check_requirement_kinds_known
 
-  scope :ordered, -> { order(category: :asc, title: :asc) }
+  scope :ordered, -> { order(:title) }
   scope :with_requirement_kind, ->(kind) do
     if kind.to_s == NO_REQUIREMENTS
       where("feats.requirement_kinds = '{}'")
@@ -48,18 +50,12 @@ class Feat < ApplicationRecord
     end
   end
 
+  # Prepended so it runs before Multisearchable#regenerate_searchable_columns: the search index
+  # must be built from the title without the icon.
+  before_validation :strip_source_icon_from_title, prepend: true
   before_validation :strip_title
   before_validation :strip_original_title
   before_validation :normalize_requirement_kinds
-
-  enum :category, {
-    general: "general",
-    origin: "origin",
-    fighting_style: "fighting_style",
-    epic_boon: "epic_boon",
-    dark_gift: "dark_gift",
-    dragonmark: "dragonmark"
-  }
 
   def self.ransackable_associations(auth_object = nil)
     %w[created_by updated_by source feat_type feat_group]
@@ -74,6 +70,12 @@ class Feat < ApplicationRecord
   end
 
   private
+
+  # The source used to be marked by an emoji typed into the title; the bot now renders it from
+  # `source`, so a leftover copy in the title would show twice.
+  def strip_source_icon_from_title
+    self.title = source.strip_icon_from(title) if source && title
+  end
 
   def strip_title
     self.title = title&.strip

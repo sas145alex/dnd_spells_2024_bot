@@ -16,6 +16,9 @@ class Mention::GenerateOptionsForSelect < ApplicationOperation
   def collection
     items = if mentionable_klass.nil?
       []
+    elsif mentionable_klass == Feat
+      # FeatDecorator#title renders the source icon.
+      mentionable_klass.ordered.preload(:source)
     else
       mentionable_klass.ordered
     end

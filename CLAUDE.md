@@ -142,6 +142,19 @@ All bot commands live in `app/models/bot_commands/` and inherit `BaseCommand < A
 
 Filters/state for some commands (e.g. `AllSpells`) are kept in the Rails session, not the DB.
 
+**Session filters with multi-select** (`BotCommands::FeatSearch` + `BotCommands::FeatFilters`, the
+pattern for a section that outgrows a menu): one paged list of every record, narrowed by filters kept
+in the session under a string key. `FeatFilters::State` owns that key — each dimension is an array of
+strings (values ORed, dimensions ANDed; a single-value dimension keeps at most one), it **sanitizes on
+read** (unknown dimensions, foreign keys and ids that no longer exist are dropped via
+`where(id:).pluck(:id)`, never `find`), and `save!` reassigns the whole value or deletes the key when
+empty. `ApplyFilters` builds the scope (has-many dimensions through a `select(:resource_id)` subquery,
+not a JOIN, so rows and counts don't duplicate), `DisplayFilters` renders the summary (HTML-escaped).
+Ticking a value redraws the same values screen (`feat_filter_set:<dim>:<vpage>:<value>`). The filter,
+legend and toggle callbacks are **not** remembered in the history (they leave through direct buttons);
+the reset is remembered as the plain list page via `@history_action_name`. Old callback data the
+section no longer understands falls back to the list instead of an error.
+
 ## Content models & concerns
 
 Content models (Spell, Feat, Creature, GlossaryItem, CharacterKlass, Race/Species, Equipment,
@@ -157,6 +170,15 @@ MagicItem, Tool, Origin, Invocation, Metamagic, Maneuver, PsionicPower, ArcaneSh
 - **`Mentionable`** — polymorphic cross-references between content types via `Mention` records.
 - **`Segmentable`** — links a resource to characteristics via `Segment` (used by Feat).
 - **`WhoDidItable`** — `created_by` / `updated_by` (AdminUser).
+
+**Feat taxonomy.** A feat has a `feat_type` (required), an optional `source`, `feat_group` and
+`min_level`, and `requirement_kinds` (`string[]`, values in `Feat::REQUIREMENT_KINDS`). `Source` is a
+product line marked by one icon (shared reference table, wired to feats only so far); the icon is
+rendered from `source` by `FeatDecorator` and stripped from the title by a `before_validation`
+(prepended so `searchable_title` is built without it). Icons compare without U+FE0F. The legacy
+`feats.category` column is in `ignored_columns` until it is dropped. One-off tasks:
+`feats:prefill` (fills source/type/level/requirements from the title icon and the description header,
+`Feat::HeaderParser`) and `feats:strip_source_icons` — both dry-run by default, `APPLY=1` writes.
 
 After bulk content edits, rebuild the search index with `bin/rails search:reindex` (on a deployed
 host: `bin/kamal app exec --reuse "bin/rails search:reindex"`), or `Multisearchable.reindex!` from a
@@ -271,7 +293,7 @@ model (`Maneuver`) and wire it in:
    to index/show/form/filters/`permit_params`.
 6. **Bot command** `app/models/bot_commands/<name>_search.rb < BaseCommand` — multi-level navigation
    lives in **one** command, dispatched on `input_value` (blank → top groups; an enum key/token → a
-   sub-list; a GlobalID → the card). See `EquipmentSearch`/`FeatSearch`. Build list/menu buttons with
+   sub-list; a GlobalID → the card). See `EquipmentSearch`. Build list/menu buttons with
    `keyboard_options` and end those screens with `go_back_button`; render the **leaf card** via
    `Presenters::LeafCard.call` (see *Card rendering*) so it gets the favorite button, locale toggle,
    mentions and Назад for free. Override `callback_prefix`. Extra menu tiers that don't map to a column

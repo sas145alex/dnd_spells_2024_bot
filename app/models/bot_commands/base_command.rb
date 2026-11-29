@@ -27,13 +27,15 @@ module BotCommands
       Presenters::LeafCard::GO_BACK_BUTTON
     end
 
+    # Kaminari's prev_page/next_page are nil past either end, including an empty result (where
+    # last_page? is false and would offer a bogus "next"). Append the row only when it is non-empty.
     def links_to_pages(paged_scope, page_prefix = "#{callback_prefix}_page")
       links = []
-      unless paged_scope.first_page?
-        links << {text: "#{PREVIOUS_PAGE_SYMBOL} Предыдущая страница", callback_data: "#{page_prefix}:#{paged_scope.current_page - 1}"}
+      if paged_scope.prev_page
+        links << {text: "#{PREVIOUS_PAGE_SYMBOL} Предыдущая страница", callback_data: "#{page_prefix}:#{paged_scope.prev_page}"}
       end
-      unless paged_scope.last_page?
-        links << {text: "Следующая страница #{NEXT_PAGE_SYMBOL}", callback_data: "#{page_prefix}:#{paged_scope.current_page + 1}"}
+      if paged_scope.next_page
+        links << {text: "Следующая страница #{NEXT_PAGE_SYMBOL}", callback_data: "#{page_prefix}:#{paged_scope.next_page}"}
       end
       links
     end

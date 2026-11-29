@@ -7,6 +7,13 @@ RSpec.describe Feat::Prefill do
   let(:overwrite) { false }
   let(:admin) { create(:admin_user) }
 
+  # `category` is ignored by the model but still read by the prefill from the column.
+  def create_feat(legacy_category: nil, **attributes)
+    create(:feat, **attributes).tap do |feat|
+      Feat.where(id: feat.id).update_all(category: legacy_category) if legacy_category
+    end
+  end
+
   let!(:core) { create(:source, code: Source::CORE_CODE, title: "Основные книги 2024") }
   let!(:eberron) { create(:source, code: "eberron", title: "Эберрон", icon: "🤖") }
   let!(:ravenloft) { create(:source, code: "ravenloft", title: "Равенлофт", icon: "🧛‍♂️") }
@@ -16,16 +23,15 @@ RSpec.describe Feat::Prefill do
   let!(:epic_type) { create(:feat_type, title: "Эпический дар") }
 
   let!(:greater_mark) do
-    create(
-      :feat,
+    create_feat(
       title: "🤖 Старшая метка бури",
-      category: "dragonmark",
+      legacy_category: "dragonmark",
       feat_type: dragonmark_type,
       description: "*Универсальная черта (Требования: кампания в Эберроне, 4 уровень, черта Метка бури)*\r\nТекст."
     )
   end
-  let!(:alert) { create(:feat, title: "Бдительный", category: "origin", feat_type: origin_type, description: "Вы получаете следующие эффекты:") }
-  let!(:survivor) { create(:feat, title: "🧛‍♂ Выживший", category: "origin", feat_type: origin_type, description: "*Черта происхождения*") }
+  let!(:alert) { create_feat(title: "Бдительный", legacy_category: "origin", feat_type: origin_type, description: "Вы получаете следующие эффекты:") }
+  let!(:survivor) { create_feat(title: "🧛‍♂ Выживший", legacy_category: "origin", feat_type: origin_type, description: "*Черта происхождения*") }
 
   describe "a dry run" do
     it "writes nothing" do
@@ -138,12 +144,12 @@ RSpec.describe Feat::Prefill do
 
     let!(:path_type) { create(:feat_type, title: "Черта пути") }
     let!(:path_feat) do
-      create(:feat, title: "Власть ужаса", category: "general", feat_type: general_type, description: "*Черта пути рыцаря смерти*\r\n*Требование: черта «Посвящённый рыцаря смерти»*")
+      create_feat(title: "Власть ужаса", legacy_category: "general", feat_type: general_type, description: "*Черта пути рыцаря смерти*\r\n*Требование: черта «Посвящённый рыцаря смерти»*")
     end
-    let!(:tormentor) { create(:feat, title: "Фейский мучитель", category: "origin", feat_type: origin_type, description: "Текст.") }
-    let!(:boon) { create(:feat, title: "Дар глаза охотника", category: "epic_boon", feat_type: epic_type, description: "*Эпический дар (требуется 19-й уровень или выше)*") }
-    let!(:boon_with_segment) { create(:feat, title: "Дар удачи", category: "epic_boon", feat_type: epic_type, description: "*Эпический дар (требуется 19-й уровень или выше)*") }
-    let!(:stray_icon) { create(:feat, title: "🦄 Единорог", category: "general", feat_type: general_type, description: "*Черта фракции (требование: членство в Жентариме)*") }
+    let!(:tormentor) { create_feat(title: "Фейский мучитель", legacy_category: "origin", feat_type: origin_type, description: "Текст.") }
+    let!(:boon) { create_feat(title: "Дар глаза охотника", legacy_category: "epic_boon", feat_type: epic_type, description: "*Эпический дар (требуется 19-й уровень или выше)*") }
+    let!(:boon_with_segment) { create_feat(title: "Дар удачи", legacy_category: "epic_boon", feat_type: epic_type, description: "*Эпический дар (требуется 19-й уровень или выше)*") }
+    let!(:stray_icon) { create_feat(title: "🦄 Единорог", legacy_category: "general", feat_type: general_type, description: "*Черта фракции (требование: членство в Жентариме)*") }
 
     before do
       create(:segment, resource: tormentor, attribute_resource: create(:characteristic))

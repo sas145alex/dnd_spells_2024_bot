@@ -9,11 +9,10 @@ RSpec.describe Feat do
 
   describe "validations" do
     subject(:record) do
-      build(:feat, title: title, category: category)
+      build(:feat, title: title)
     end
 
     let(:title) { "Alert" }
-    let(:category) { :general }
 
     it { is_expected.to be_valid }
 
@@ -29,15 +28,9 @@ RSpec.describe Feat do
       it { is_expected.not_to be_valid }
     end
 
-    context "without a category" do
-      let(:category) { nil }
-
-      it { is_expected.not_to be_valid }
-    end
-
     context "when published with a too-short description" do
       subject(:record) do
-        build(:feat, title: title, category: category, description: "x", published_at: Time.current)
+        build(:feat, title: title, description: "x", published_at: Time.current)
       end
 
       it { is_expected.not_to be_valid }
@@ -45,7 +38,7 @@ RSpec.describe Feat do
 
     context "when published without a description" do
       subject(:record) do
-        build(:feat, title: title, category: category, description: "", published_at: Time.current)
+        build(:feat, title: title, description: "", published_at: Time.current)
       end
 
       it { is_expected.not_to be_valid }
@@ -53,7 +46,7 @@ RSpec.describe Feat do
 
     context "when not published without a description" do
       subject(:record) do
-        build(:feat, title: title, category: category, description: "", published_at: nil)
+        build(:feat, title: title, description: "", published_at: nil)
       end
 
       it { is_expected.to be_valid }
@@ -148,27 +141,65 @@ RSpec.describe Feat do
     it { is_expected.to eq(%w[created_by updated_by source feat_type feat_group]) }
   end
 
-  describe "category enum" do
-    it "maps values" do
-      expect(described_class.categories).to eq(
-        "general" => "general",
-        "origin" => "origin",
-        "fighting_style" => "fighting_style",
-        "epic_boon" => "epic_boon",
-        "dark_gift" => "dark_gift",
-        "dragonmark" => "dragonmark"
-      )
-    end
-  end
-
   describe ".ordered" do
     subject { described_class.ordered }
 
-    let!(:second) { create(:feat, category: :origin, title: "A title") }
-    let!(:first) { create(:feat, category: :general, title: "Z title") }
+    let!(:second) { create(:feat, title: "Z title") }
+    let!(:first) { create(:feat, title: "A title") }
 
-    it "orders by category then title" do
-      is_expected.to eq([first, second])
+    it { is_expected.to eq([first, second]) }
+  end
+
+  describe "the legacy category column" do
+    subject { described_class.column_names }
+
+    it { is_expected.not_to include("category") }
+  end
+
+  describe "stripping the source icon from the title" do
+    subject(:record) { create(:feat, title: title, source: source) }
+
+    let(:source) { create(:source, icon: "🧛‍♂️") }
+    let(:title) { "🧛‍♂️ Выживший" }
+
+    it "keeps the title without the icon" do
+      expect(record.title).to eq("Выживший")
+    end
+
+    it "builds the search column from the stripped title" do
+      expect(record.searchable_title).to eq("выживший")
+    end
+
+    context "when the title spells the icon without U+FE0F" do
+      let(:title) { "🧛‍♂ Выживший" }
+
+      it "still strips it" do
+        expect(record.title).to eq("Выживший")
+      end
+    end
+
+    context "when the title starts with another icon" do
+      let(:title) { "🐉 Выживший" }
+
+      it "leaves the title alone" do
+        expect(record.title).to eq("🐉 Выживший")
+      end
+    end
+
+    context "without a source" do
+      let(:source) { nil }
+
+      it "leaves the title alone" do
+        expect(record.title).to eq("🧛‍♂️ Выживший")
+      end
+    end
+
+    context "when the source has no icon" do
+      let(:source) { create(:source, icon: nil) }
+
+      it "leaves the title alone" do
+        expect(record.title).to eq("🧛‍♂️ Выживший")
+      end
     end
   end
 end

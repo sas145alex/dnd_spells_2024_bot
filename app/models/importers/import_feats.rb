@@ -7,7 +7,6 @@ class Importers::ImportFeats < ApplicationOperation
         Feat.create!(
           title: row[:title],
           original_title: row[:original_title],
-          category: row[:category],
           feat_type: feat_types.fetch(Feat::CATEGORY_FEAT_TYPES.fetch(row[:category])),
           description: row[:description],
           published_at: row[:published_at],

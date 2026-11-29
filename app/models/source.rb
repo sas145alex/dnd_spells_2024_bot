@@ -45,6 +45,16 @@ class Source < ApplicationRecord
     []
   end
 
+  # "🤖 Метка бури" → "Метка бури" for the Эберрон source; a title starting with another icon (or
+  # none) is returned as is.
+  def strip_icon_from(title)
+    title_icon = self.class.leading_icon(title)
+    return title if icon.blank? || title_icon.nil?
+    return title unless self.class.normalize_icon(title_icon) == self.class.normalize_icon(icon)
+
+    title.lstrip.delete_prefix(title_icon).lstrip
+  end
+
   private
 
   def strip_attributes

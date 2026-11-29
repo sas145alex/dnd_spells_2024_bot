@@ -142,6 +142,33 @@ RSpec.describe Source do
     end
   end
 
+  describe "#strip_icon_from" do
+    subject { source.strip_icon_from(title) }
+
+    let(:source) { build(:source, icon: "🤖") }
+    let(:title) { "🤖  Метка бури" }
+
+    it { is_expected.to eq("Метка бури") }
+
+    context "with another icon" do
+      let(:title) { "🐉 Метка бури" }
+
+      it { is_expected.to eq("🐉 Метка бури") }
+    end
+
+    context "without an icon in the title" do
+      let(:title) { "Метка бури" }
+
+      it { is_expected.to eq("Метка бури") }
+    end
+
+    context "when the source has no icon" do
+      let(:source) { build(:source, icon: nil) }
+
+      it { is_expected.to eq("🤖  Метка бури") }
+    end
+  end
+
   describe ".core" do
     subject { described_class.core }
 

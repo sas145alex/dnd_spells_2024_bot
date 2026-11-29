@@ -5,7 +5,6 @@ ActiveAdmin.register Feat do
   index do
     selectable_column
     id_column
-    column :category
     column :feat_type
     column :source do |resource|
       [resource.source&.icon, resource.source&.title].compact.join(" ")
@@ -42,7 +41,6 @@ ActiveAdmin.register Feat do
   end
 
   filter :id
-  filter :category, as: :select, collection: Feat.categories
   filter :feat_type, as: :select, collection: -> { FeatType.ordered }
   filter :source, as: :select, collection: -> { Source.ordered }
   filter :source_id_null, as: :boolean, label: "Без источника"
@@ -63,7 +61,6 @@ ActiveAdmin.register Feat do
   show do
     attributes_table_for(resource) do
       row :id
-      row :category
       row :feat_type
       row :source
       row :feat_group
@@ -103,7 +100,6 @@ ActiveAdmin.register Feat do
   form do |f|
     f.semantic_errors
     f.inputs do
-      f.input :category, as: :select, collection: f.object.class.categories
       f.input :feat_type, as: :select, collection: FeatType.ordered, include_blank: false
       f.input :source, as: :select, collection: Source.ordered
       f.input :feat_group, as: :select, collection: FeatGroup.ordered
@@ -254,7 +250,6 @@ ActiveAdmin.register Feat do
   permit_params :title,
     :original_title,
     :description,
-    :category,
     :feat_type_id,
     :source_id,
     :feat_group_id,
