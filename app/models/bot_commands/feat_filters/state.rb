@@ -96,7 +96,7 @@ module BotCommands
 
         case dimension
         when "req"
-          values & [::Feat::NO_REQUIREMENTS, *::Feat::REQUIREMENT_KINDS]
+          values & ::Feat::REQUIREMENT_FILTER_VALUES
         when "level"
           values.select { |value| value.match?(/\A\d+\z/) && value.to_i.in?(1..20) }
         else

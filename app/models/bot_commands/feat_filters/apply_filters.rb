@@ -26,7 +26,7 @@ module BotCommands
         when "source" then result.where(source_id: values)
         when "group" then result.where(feat_group_id: values)
         when "ability" then result.where(id: raising_ability(values))
-        when "req" then result.merge(with_requirements(values))
+        when "req" then result.merge(::Feat.with_requirement_kind(values))
         when "level" then result.where(min_level: [nil, ..values.map(&:to_i).max])
         else result
         end
@@ -38,14 +38,6 @@ module BotCommands
         Segment
           .where(resource_type: "Feat", attribute_resource_type: "Characteristic", attribute_resource_id: characteristic_ids)
           .select(:resource_id)
-      end
-
-      def with_requirements(values)
-        kinds = values - [::Feat::NO_REQUIREMENTS]
-        conditions = []
-        conditions << ::Feat.where("feats.requirement_kinds = '{}'") if values.include?(::Feat::NO_REQUIREMENTS)
-        conditions << ::Feat.where("feats.requirement_kinds && ARRAY[?]::varchar[]", kinds) if kinds.any?
-        conditions.reduce(:or)
       end
     end
   end

@@ -17,6 +17,7 @@ class Feat < ApplicationRecord
   REQUIREMENT_KINDS = %w[ability_score spellcasting martial proficiency species feat setting].freeze
   # A filter value (not a stored kind) matching feats whose requirement_kinds is empty.
   NO_REQUIREMENTS = "none".freeze
+  REQUIREMENT_FILTER_VALUES = [NO_REQUIREMENTS, *REQUIREMENT_KINDS].freeze
   # The legacy `category` value → the FeatType it starts as (CSV import, prefill).
   CATEGORY_FEAT_TYPES = {
     "general" => "Общая черта",
@@ -42,12 +43,14 @@ class Feat < ApplicationRecord
   validate :check_requirement_kinds_known
 
   scope :ordered, -> { order(:title) }
-  scope :with_requirement_kind, ->(kind) do
-    if kind.to_s == NO_REQUIREMENTS
-      where("feats.requirement_kinds = '{}'")
-    else
-      where("? = ANY(feats.requirement_kinds)", kind.to_s)
-    end
+  # Feats matching any of the given kinds; NO_REQUIREMENTS matches an empty requirement_kinds.
+  scope :with_requirement_kind, ->(kinds) do
+    kinds = Array(kinds).map(&:to_s)
+    stored_kinds = kinds - [NO_REQUIREMENTS]
+    conditions = []
+    conditions << where("feats.requirement_kinds = '{}'") if kinds.include?(NO_REQUIREMENTS)
+    conditions << where("feats.requirement_kinds && ARRAY[?]::varchar[]", stored_kinds) if stored_kinds.any?
+    conditions.reduce(:or)
   end
 
   # Prepended so it runs before Multisearchable#regenerate_searchable_columns: the search index

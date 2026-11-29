@@ -42,7 +42,7 @@ module BotCommands
       end
 
       def requirement_pairs
-        [::Feat::NO_REQUIREMENTS, *::Feat::REQUIREMENT_KINDS].map do |kind|
+        ::Feat::REQUIREMENT_FILTER_VALUES.map do |kind|
           label = ::Feat.human_enum_names(:requirement, kind)
           [kind, [FeatDecorator::REQUIREMENT_ICONS[kind], label].compact.join(" ")]
         end
