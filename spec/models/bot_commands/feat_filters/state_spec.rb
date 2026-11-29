@@ -64,17 +64,15 @@ RSpec.describe BotCommands::FeatFilters::State do
     end
   end
 
-  describe "#active? and #count" do
+  describe "#active?" do
     let(:stored) { {"source" => [source.id.to_s, other_source.id.to_s], "level" => ["4"]} }
 
     it { is_expected.to be_active }
-    it { expect(state.count).to eq(2) }
 
     context "without filters" do
       let(:stored) { {} }
 
       it { is_expected.not_to be_active }
-      it { expect(state.count).to eq(0) }
     end
   end
 

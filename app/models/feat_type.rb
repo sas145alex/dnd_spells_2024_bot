@@ -7,10 +7,6 @@ class FeatType < ApplicationRecord
 
   scope :ordered, -> { order(:position, :title) }
 
-  def self.ransackable_associations(auth_object = nil)
-    []
-  end
-
   private
 
   def strip_title

@@ -7,7 +7,7 @@ ActiveAdmin.register Feat do
     id_column
     column :feat_type
     column :source do |resource|
-      [resource.source&.icon, resource.source&.title].compact.join(" ")
+      resource.source&.label
     end
     column :feat_group
     column :title
@@ -161,7 +161,7 @@ ActiveAdmin.register Feat do
     redirect_to collection_path, notice: "The feats have been unpublished."
   end
 
-  batch_action :assign_source, form: -> { {source_id: Source.ordered.map { |source| [[source.icon, source.title].compact.join(" "), source.id] }} } do |ids, inputs|
+  batch_action :assign_source, form: -> { {source_id: Source.ordered.map { |source| [source.label, source.id] }} } do |ids, inputs|
     source = Source.find(inputs[:source_id])
     batch_action_collection.find(ids).each do |feat|
       feat.update!(source: source, updated_by: current_admin_user)

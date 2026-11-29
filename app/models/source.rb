@@ -37,12 +37,8 @@ class Source < ApplicationRecord
     where.not(icon: nil).detect { |source| normalize_icon(source.icon) == normalized }
   end
 
-  def self.core
-    find_by(code: CORE_CODE)
-  end
-
-  def self.ransackable_associations(auth_object = nil)
-    []
+  def label
+    [icon, title].compact.join(" ")
   end
 
   # "🤖 Метка бури" → "Метка бури" for the Эберрон source; a title starting with another icon (or
@@ -74,9 +70,6 @@ class Source < ApplicationRecord
   def ensure_icon_unique
     return if icon.blank?
 
-    taken = self.class.where.not(id: id).where.not(icon: nil).any? do |other|
-      self.class.normalize_icon(other.icon) == self.class.normalize_icon(icon)
-    end
-    errors.add(:icon, :taken) if taken
+    errors.add(:icon, :taken) if self.class.where.not(id: id).find_by_icon(icon)
   end
 end

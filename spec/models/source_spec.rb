@@ -142,6 +142,20 @@ RSpec.describe Source do
     end
   end
 
+  describe "#label" do
+    subject { source.label }
+
+    let(:source) { build(:source, title: "Эберрон", icon: "🤖") }
+
+    it { is_expected.to eq("🤖 Эберрон") }
+
+    context "without an icon" do
+      let(:source) { build(:source, title: "Основные книги 2024", icon: nil) }
+
+      it { is_expected.to eq("Основные книги 2024") }
+    end
+  end
+
   describe "#strip_icon_from" do
     subject { source.strip_icon_from(title) }
 
@@ -167,14 +181,6 @@ RSpec.describe Source do
 
       it { is_expected.to eq("🤖  Метка бури") }
     end
-  end
-
-  describe ".core" do
-    subject { described_class.core }
-
-    let!(:core) { create(:source, code: Source::CORE_CODE) }
-
-    it { is_expected.to eq(core) }
   end
 
   describe "deleting a source in use" do

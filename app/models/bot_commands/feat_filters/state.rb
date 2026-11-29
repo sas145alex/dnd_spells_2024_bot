@@ -28,10 +28,6 @@ module BotCommands
         data.any?
       end
 
-      def count
-        data.size
-      end
-
       def to_h
         data.deep_dup
       end
