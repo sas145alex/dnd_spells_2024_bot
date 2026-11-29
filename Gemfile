@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # duplicate the value from .ruby-version file but kamal deploy process requires it's been specified in Gemfile also
-ruby "4.0.7"
+ruby "4.0.10"
 
 # Core
 gem "rails", "~> 8.1"
@@ -32,7 +32,7 @@ gem "mutex_m", "~> 0.3"
 gem "redcarpet", "~> 3.6"
 gem "pg_search", "~> 2.3"
 gem "draper", "~> 4.0"
-gem "httparty", "~> 0.24"
+gem "httparty", "~> 0.25"
 
 # Monitoring & errors
 gem "sentry-ruby", "~> 7.1"
@@ -82,6 +82,6 @@ end
 group :test do
   gem "database_cleaner-active_record", "~> 2.2"
   gem "test-prof", "~> 1.0"
-  gem "webmock", "~> 3.23"
+  gem "webmock", "~> 4.0"
   gem "simplecov", "~> 1.3", require: false
 end
