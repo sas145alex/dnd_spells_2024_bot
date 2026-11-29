@@ -180,10 +180,10 @@ product line marked by one icon (shared reference table, wired to feats only so 
 rendered from `source` by `FeatDecorator` and stripped from the title by a `before_validation`
 (prepended so `searchable_title` is built without it). Icons compare without U+FE0F. The icons the bot
 puts on buttons live in the `BotIcons` registry; a source icon may not repeat one shown on the feat
-list (`BotIcons::FEAT_LIST`). The legacy
-`feats.category` column is in `ignored_columns` until it is dropped. One-off tasks:
-`feats:prefill` (fills source/type/level/requirements from the title icon and the description header,
-`Feat::HeaderParser`) and `feats:strip_source_icons` — both dry-run by default, `APPLY=1` writes.
+list (`BotIcons::FEAT_LIST`). Markup tasks: `feats:prefill` (fills empty source/level/requirements
+from the title icon and the description header, `Feat::HeaderParser`; the type only with
+`OVERWRITE=1`) and `feats:strip_source_icons` — both dry-run by default, `APPLY=1` writes (on a deployed
+host pass it inside `sh -c '…'`: `kamal app exec --reuse` runs without a shell).
 
 After bulk content edits, rebuild the search index with `bin/rails search:reindex` (on a deployed
 host: `bin/kamal app exec --reuse "bin/rails search:reindex"`), or `Multisearchable.reindex!` from a

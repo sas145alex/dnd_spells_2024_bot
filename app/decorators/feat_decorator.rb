@@ -5,13 +5,8 @@ class FeatDecorator < ApplicationDecorator
     object.source&.icon
   end
 
-  # Until `feats:strip_source_icons` has run, a title may still carry the icon `source` renders.
-  def plain_title
-    object.source ? object.source.strip_icon_from(object.title.to_s) : object.title.to_s
-  end
-
   def title
-    str = [source_icon, plain_title.presence].compact.join(" ")
+    str = [source_icon, object.title.presence].compact.join(" ")
     str.concat(" [#{object.original_title}]") if object.original_title.present?
     str
   end
@@ -19,14 +14,14 @@ class FeatDecorator < ApplicationDecorator
   # "[4] 🤖 Старшая метка бури 🔗" — what a row of the feat list shows without opening the card.
   def list_title
     level = "[#{object.min_level}]" if object.min_level
-    [level, source_icon, plain_title, *requirement_icons].compact.join(" ")
+    [level, source_icon, object.title, *requirement_icons].compact.join(" ")
   end
 
   def global_search_title
     [
       "[#{object.class.model_name.human}]",
       source_icon,
-      plain_title.capitalize
+      object.title.to_s.capitalize
     ].compact.join(" ")
   end
 
