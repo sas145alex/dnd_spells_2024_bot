@@ -27,20 +27,6 @@ class Source < ApplicationRecord
     first if first&.match?(/[\p{Extended_Pictographic}\p{So}\u{20E3}]/)
   end
 
-  # Icons the feat list already uses for requirements and controls; a source wearing one would be
-  # indistinguishable on a button. Read from the constants that define them, so a new one is
-  # reserved without touching this list.
-  def self.reserved_icons
-    [
-      *FeatDecorator::REQUIREMENT_ICONS.values,
-      ::Favorites::Marks::SYMBOL,
-      BotCommands::FeatFilters::SELECTED_SYMBOL,
-      BotCommands::FeatFilters::RESET_SYMBOL,
-      BotCommands::BaseCommand::FILTERS_PAGE_SYMBOL,
-      BotCommands::FeatSearch::LEGEND_SYMBOL
-    ].map { |icon| normalize_icon(icon) }
-  end
-
   def self.find_by_icon(icon)
     normalized = normalize_icon(icon)
     return if normalized.blank?
@@ -71,12 +57,14 @@ class Source < ApplicationRecord
     self.books = books&.strip.presence
   end
 
+  # A source wearing an icon the feat list already uses would be indistinguishable on a button.
   def check_icon_not_reserved
     return if icon.blank?
-    reserved = self.class.reserved_icons
-    return unless self.class.normalize_icon(icon).in?(reserved)
 
-    errors.add(:icon, :reserved, icons: reserved.join(" "))
+    normalized = self.class.normalize_icon(icon)
+    return unless BotIcons::FEAT_LIST.any? { |reserved| self.class.normalize_icon(reserved) == normalized }
+
+    errors.add(:icon, :reserved, icons: BotIcons::FEAT_LIST.join(" "))
   end
 
   def ensure_icon_unique

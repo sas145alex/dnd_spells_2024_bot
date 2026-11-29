@@ -8,7 +8,7 @@ module BotCommands
     PAGE_PREFIX = "feat_page".freeze
     HEADER = "Черты".freeze
     EMPTY_TEXT = "Ничего не найдено — измени или сбрось фильтры.".freeze
-    LEGEND_SYMBOL = "ℹ️".freeze
+    LEGEND_SYMBOL = BotIcons::LEGEND
 
     def initialize(session:, input_value: nil, page: nil, user: nil, reset_filters: false)
       @session = session

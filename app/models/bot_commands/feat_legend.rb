@@ -31,7 +31,7 @@ module BotCommands
         *source_lines,
         "",
         "<b>Требования</b>",
-        *FeatDecorator::REQUIREMENT_ICONS.map { |kind, icon| "#{icon} #{REQUIREMENT_LINES.fetch(kind)}" },
+        *BotIcons::FEAT_REQUIREMENTS.map { |kind, icon| "#{icon} #{REQUIREMENT_LINES.fetch(kind)}" },
         "",
         "[4] — минимальный уровень персонажа",
         "#{::Favorites::Marks::SYMBOL} — черта в избранном"

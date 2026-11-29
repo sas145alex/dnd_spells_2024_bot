@@ -44,6 +44,12 @@ RSpec.describe Source do
 
         expect(record.errors.details[:icon]).to include(a_hash_including(error: :reserved))
       end
+
+      it "lists the reserved icons as the bot renders them" do
+        record.valid?
+
+        expect(record.errors[:icon].sole).to include(BotIcons::FEAT_LIST.join(" "))
+      end
     end
 
     context "with a reserved icon written with U+FE0F" do

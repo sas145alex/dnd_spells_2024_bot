@@ -4,7 +4,7 @@ module Favorites
   # whole screen in one query — a 10-row list must not cost 10 `favorited?` checks — and marks
   # nothing when the user cannot use favorites.
   class Marks
-    SYMBOL = "⭐".freeze
+    SYMBOL = BotIcons::FAVORITE
 
     def self.for(records, user)
       new(records, user)

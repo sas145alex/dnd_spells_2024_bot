@@ -1,12 +1,4 @@
 class FeatDecorator < ApplicationDecorator
-  # Kinds without an icon (martial, setting) stay off the button; the order is the display order.
-  REQUIREMENT_ICONS = {
-    "ability_score" => "🔢",
-    "spellcasting" => "🪄",
-    "proficiency" => "🛡️",
-    "species" => "🧬",
-    "feat" => "🔗"
-  }.freeze
   CARD_HEADER_SEPARATOR = " · ".freeze
 
   def source_icon
@@ -39,7 +31,7 @@ class FeatDecorator < ApplicationDecorator
   end
 
   def requirement_icons
-    REQUIREMENT_ICONS.filter_map { |kind, icon| icon if object.requirement_kinds.include?(kind) }
+    BotIcons::FEAT_REQUIREMENTS.filter_map { |kind, icon| icon if object.requirement_kinds.include?(kind) }
   end
 
   # "Общая черта · Эберрон · Драконьи метки"; the parts a feat lacks are left out.

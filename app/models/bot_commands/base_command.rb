@@ -2,7 +2,7 @@ module BotCommands
   class BaseCommand < ApplicationOperation
     PREVIOUS_PAGE_SYMBOL = "⬅️".freeze
     NEXT_PAGE_SYMBOL = "➡️".freeze
-    FILTERS_PAGE_SYMBOL = "📃".freeze
+    FILTERS_PAGE_SYMBOL = BotIcons::FILTERS
     SEARCH_BY_CHARACTERISTIC_SUBCOMMAND = {text: "Поиск по хар-ке", value: "search_by_characteristic"}.freeze
 
     private

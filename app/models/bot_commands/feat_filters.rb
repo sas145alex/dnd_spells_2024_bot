@@ -19,8 +19,8 @@ module BotCommands
     }.freeze
     VALUES_PER_PAGE = 20
     VALUE_COLUMNS = 2
-    SELECTED_SYMBOL = "✅".freeze
-    RESET_SYMBOL = "🚫".freeze
+    SELECTED_SYMBOL = BotIcons::SELECTED
+    RESET_SYMBOL = BotIcons::RESET
     CLEAR_ALL = "all".freeze
     SET_PREFIX = "feat_filter_set".freeze
     CLEAR_PREFIX = "feat_filter_clear".freeze
