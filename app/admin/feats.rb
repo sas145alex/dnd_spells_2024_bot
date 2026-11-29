@@ -6,8 +6,16 @@ ActiveAdmin.register Feat do
     selectable_column
     id_column
     column :category
+    column :feat_type
+    column :source do |resource|
+      [resource.source&.icon, resource.source&.title].compact.join(" ")
+    end
+    column :feat_group
     column :title
-    column :original_title
+    column :min_level
+    column :requirement_kinds do |resource|
+      resource.decorate.requirement_icons.join(" ")
+    end
     column :published_at
     column :created_at
     actions defaults: false do |resource|
@@ -35,6 +43,15 @@ ActiveAdmin.register Feat do
 
   filter :id
   filter :category, as: :select, collection: Feat.categories
+  filter :feat_type, as: :select, collection: -> { FeatType.ordered }
+  filter :source, as: :select, collection: -> { Source.ordered }
+  filter :source_id_null, as: :boolean, label: "Без источника"
+  filter :feat_group, as: :select, collection: -> { FeatGroup.ordered }
+  filter :min_level
+  filter :with_requirement_kind,
+    as: :select,
+    label: "Вид требования",
+    collection: -> { Feat.human_enum_names(:requirement) }
   filter :title
   filter :original_title
   filter :description
@@ -47,6 +64,13 @@ ActiveAdmin.register Feat do
     attributes_table_for(resource) do
       row :id
       row :category
+      row :feat_type
+      row :source
+      row :feat_group
+      row :min_level
+      row :requirement_kinds do
+        resource.requirement_kinds.map { |kind| Feat.human_enum_names(:requirement, kind) }.join(", ")
+      end
       row :title
       row :original_title
       row :description do
@@ -58,7 +82,6 @@ ActiveAdmin.register Feat do
       row :published_at do
         render partial: "published_badge", locals: {resource: resource}
       end
-      row :responsible
       row :created_at
       row :updated_at
       row :created_by
@@ -81,6 +104,13 @@ ActiveAdmin.register Feat do
     f.semantic_errors
     f.inputs do
       f.input :category, as: :select, collection: f.object.class.categories
+      f.input :feat_type, as: :select, collection: FeatType.ordered, include_blank: false
+      f.input :source, as: :select, collection: Source.ordered
+      f.input :feat_group, as: :select, collection: FeatGroup.ordered
+      f.input :min_level
+      f.input :requirement_kinds,
+        as: :check_boxes,
+        collection: Feat::REQUIREMENT_KINDS.map { |kind| [Feat.human_enum_names(:requirement, kind), kind] }
       f.input :title
       f.input :original_title
       f.input :description,
@@ -135,6 +165,30 @@ ActiveAdmin.register Feat do
     redirect_to collection_path, notice: "The feats have been unpublished."
   end
 
+  batch_action :assign_source, form: -> { {source_id: Source.ordered.map { |source| [[source.icon, source.title].compact.join(" "), source.id] }} } do |ids, inputs|
+    source = Source.find(inputs[:source_id])
+    batch_action_collection.find(ids).each do |feat|
+      feat.update!(source: source, updated_by: current_admin_user)
+    end
+    redirect_to collection_path, notice: "Source «#{source.title}» assigned to #{ids.size} feats."
+  end
+
+  batch_action :assign_type, form: -> { {feat_type_id: FeatType.ordered.pluck(:title, :id)} } do |ids, inputs|
+    feat_type = FeatType.find(inputs[:feat_type_id])
+    batch_action_collection.find(ids).each do |feat|
+      feat.update!(feat_type: feat_type, updated_by: current_admin_user)
+    end
+    redirect_to collection_path, notice: "Type «#{feat_type.title}» assigned to #{ids.size} feats."
+  end
+
+  batch_action :assign_group, form: -> { {feat_group_id: [["— без группы —", ""]] + FeatGroup.ordered.pluck(:title, :id)} } do |ids, inputs|
+    feat_group = FeatGroup.find_by(id: inputs[:feat_group_id].presence)
+    batch_action_collection.find(ids).each do |feat|
+      feat.update!(feat_group: feat_group, updated_by: current_admin_user)
+    end
+    redirect_to collection_path, notice: "Group «#{feat_group&.title || '—'}» assigned to #{ids.size} feats."
+  end
+
   member_action :publish, method: :get do
     resource.publish!
     redirect_to resource_path, notice: "Published!"
@@ -146,6 +200,10 @@ ActiveAdmin.register Feat do
   end
 
   controller do
+    def scoped_collection
+      super.includes(:source, :feat_type, :feat_group)
+    end
+
     def create
       @resource = Feat.new
 
@@ -197,6 +255,11 @@ ActiveAdmin.register Feat do
     :original_title,
     :description,
     :category,
+    :feat_type_id,
+    :source_id,
+    :feat_group_id,
+    :min_level,
+    requirement_kinds: [],
     mentions_attributes: [:id, :another_mentionable_type, :another_mentionable_id, :_destroy],
     segment_items_attributes: [:id, :attribute_resource_type, :attribute_resource_id, :_destroy]
 end

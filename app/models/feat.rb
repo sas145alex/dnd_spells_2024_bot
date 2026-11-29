@@ -6,6 +6,28 @@ class Feat < ApplicationRecord
   include WhoDidItable
   include PgSearch::Model
 
+  # What a feat's prerequisite is about, as printed in its header. Order is the display order:
+  # ability_score = an ability score of 13+, spellcasting = Spellcasting / Pact Magic,
+  # martial = Fighting Style / Weapon Mastery, proficiency = armor, shield or weapon training,
+  # species = a specific species, feat = another feat (a specific one, any of a group, N of a group),
+  # setting = a campaign in a given setting. Prohibitions ("can't have another …") are not kinds.
+  REQUIREMENT_KINDS = %w[ability_score spellcasting martial proficiency species feat setting].freeze
+  # A filter value (not a stored kind) matching feats whose requirement_kinds is empty.
+  NO_REQUIREMENTS = "none".freeze
+  # The legacy `category` value → the FeatType it starts as (CSV import, prefill).
+  CATEGORY_FEAT_TYPES = {
+    "general" => "Общая черта",
+    "origin" => "Черта происхождения",
+    "fighting_style" => "Черта боевого стиля",
+    "epic_boon" => "Эпический дар",
+    "dragonmark" => "Черта драконьей метки",
+    "dark_gift" => "Тёмный дар"
+  }.freeze
+
+  belongs_to :feat_type
+  belongs_to :source, optional: true
+  belongs_to :feat_group, optional: true
+
   validates :title, presence: true
   validates :title, length: {minimum: 3, maximum: 250}, allow_blank: true
   validates :description, presence: true, if: :published?
@@ -14,11 +36,21 @@ class Feat < ApplicationRecord
     if: :published?,
     allow_blank: true
   validates :category, presence: true
+  validates :min_level, numericality: {only_integer: true, in: 1..20}, allow_nil: true
+  validate :check_requirement_kinds_known
 
   scope :ordered, -> { order(category: :asc, title: :asc) }
+  scope :with_requirement_kind, ->(kind) do
+    if kind.to_s == NO_REQUIREMENTS
+      where("feats.requirement_kinds = '{}'")
+    else
+      where("? = ANY(feats.requirement_kinds)", kind.to_s)
+    end
+  end
 
   before_validation :strip_title
   before_validation :strip_original_title
+  before_validation :normalize_requirement_kinds
 
   enum :category, {
     general: "general",
@@ -30,7 +62,11 @@ class Feat < ApplicationRecord
   }
 
   def self.ransackable_associations(auth_object = nil)
-    %w[created_by updated_by responsible]
+    %w[created_by updated_by source feat_type feat_group]
+  end
+
+  def self.ransackable_scopes(auth_object = nil)
+    %i[with_requirement_kind]
   end
 
   def long_description?
@@ -45,5 +81,16 @@ class Feat < ApplicationRecord
 
   def strip_original_title
     self.original_title = original_title&.strip
+  end
+
+  # The admin check boxes submit a hidden "" so the last box can be unticked.
+  def normalize_requirement_kinds
+    kinds = Array(requirement_kinds).map(&:to_s).compact_blank.uniq
+    self.requirement_kinds = kinds.sort_by { |kind| REQUIREMENT_KINDS.index(kind) || REQUIREMENT_KINDS.size }
+  end
+
+  def check_requirement_kinds_known
+    unknown = requirement_kinds - REQUIREMENT_KINDS
+    errors.add(:requirement_kinds, :inclusion) if unknown.any?
   end
 end

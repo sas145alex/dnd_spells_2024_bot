@@ -1,0 +1,8 @@
+ru:
+  activerecord:
+    models:
+      feat_group: "Группа черт"
+    attributes:
+      feat_group:
+        title: "Название"
+        position: "Позиция"

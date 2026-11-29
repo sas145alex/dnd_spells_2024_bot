@@ -4,6 +4,11 @@ ru:
       feat: "Черта"
     attributes:
       feat:
+        feat_type: "Тип"
+        source: "Источник"
+        feat_group: "Группа"
+        min_level: "Мин. уровень"
+        requirement_kinds: "Виды требований"
         categories:
           general: "Общие"
           origin: "Происхождения"
@@ -11,3 +16,12 @@ ru:
           epic_boon: "Эпические"
           dark_gift: "Темный дар"
           dragonmark: "Драконья метка"
+        requirements:
+          none: "Без особых требований"
+          ability_score: "Высокое значение характеристики"
+          spellcasting: "Заклинатель"
+          martial: "Боевые умения"
+          proficiency: "Владение снаряжением"
+          species: "Вид"
+          feat: "Другая черта"
+          setting: "Сеттинг кампании"

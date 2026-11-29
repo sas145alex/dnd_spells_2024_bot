@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_21_080407) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -223,6 +223,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_080407) do
     t.index ["telegram_user_id"], name: "index_favorites_on_telegram_user_id"
   end
 
+  create_table "feat_groups", force: :cascade do |t|
+    t.string "title", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title"], name: "index_feat_groups_on_title", unique: true
+  end
+
+  create_table "feat_types", force: :cascade do |t|
+    t.string "title", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title"], name: "index_feat_types_on_title", unique: true
+  end
+
   create_table "feats", force: :cascade do |t|
     t.string "category", null: false
     t.datetime "created_at", null: false
@@ -234,8 +250,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_080407) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
+    t.bigint "feat_type_id", null: false
+    t.bigint "source_id"
+    t.bigint "feat_group_id"
+    t.integer "min_level"
+    t.string "requirement_kinds", default: [], null: false, array: true
     t.index ["created_by_id"], name: "index_feats_on_created_by_id"
+    t.index ["feat_group_id"], name: "index_feats_on_feat_group_id"
+    t.index ["feat_type_id"], name: "index_feats_on_feat_type_id"
+    t.index ["source_id"], name: "index_feats_on_source_id"
     t.index ["updated_by_id"], name: "index_feats_on_updated_by_id"
+    t.check_constraint "min_level >= 1 AND min_level <= 20", name: "feats_min_level_range"
   end
 
   create_table "feedbacks", force: :cascade do |t|
@@ -467,6 +492,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_080407) do
     t.index ["resource_id", "resource_type", "attribute_resource_type", "attribute_resource_id"], name: "index_segments_on_resource", unique: true
   end
 
+  create_table "sources", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "code", null: false
+    t.string "icon"
+    t.text "books"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_sources_on_code", unique: true
+    t.index ["icon"], name: "index_sources_on_icon", unique: true, where: "(icon IS NOT NULL)"
+    t.index ["title"], name: "index_sources_on_title", unique: true
+  end
+
   create_table "spells", force: :cascade do |t|
     t.string "casting_time", default: "action", null: false
     t.boolean "concentration", default: false
@@ -578,6 +616,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_21_080407) do
   add_foreign_key "favorites", "telegram_users"
   add_foreign_key "feats", "admin_users", column: "created_by_id"
   add_foreign_key "feats", "admin_users", column: "updated_by_id"
+  add_foreign_key "feats", "feat_groups"
+  add_foreign_key "feats", "feat_types"
+  add_foreign_key "feats", "sources"
   add_foreign_key "glossary_categories", "glossary_categories", column: "parent_category_id"
   add_foreign_key "glossary_items", "admin_users", column: "created_by_id"
   add_foreign_key "glossary_items", "admin_users", column: "updated_by_id"

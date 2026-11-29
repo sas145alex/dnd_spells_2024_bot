@@ -1,11 +1,14 @@
 class Importers::ImportFeats < ApplicationOperation
   def call
+    feat_types = FeatType.all.index_by(&:title)
+
     Feat.transaction do
       CSV.foreach(file_path, headers: true, header_converters: :symbol) do |row|
         Feat.create!(
           title: row[:title],
           original_title: row[:original_title],
           category: row[:category],
+          feat_type: feat_types.fetch(Feat::CATEGORY_FEAT_TYPES.fetch(row[:category])),
           description: row[:description],
           published_at: row[:published_at],
           created_at: row[:created_at],

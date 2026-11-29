@@ -48,6 +48,27 @@ RSpec.describe FeatDecorator do
     end
   end
 
+  describe "#requirement_icons" do
+    subject { feat.decorate.requirement_icons }
+
+    let(:feat) { build(:feat, requirement_kinds: requirement_kinds) }
+    let(:requirement_kinds) { %w[ability_score spellcasting martial proficiency species feat setting] }
+
+    it { is_expected.to eq(%w[🔢 🪄 🛡️ 🧬 🔗]) }
+
+    context "without requirements" do
+      let(:requirement_kinds) { [] }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "with kinds that have no icon" do
+      let(:requirement_kinds) { %w[martial setting] }
+
+      it { is_expected.to eq([]) }
+    end
+  end
+
   describe "#parse_mode_for_telegram" do
     subject(:parse_mode) { feat.decorate.parse_mode_for_telegram }
 

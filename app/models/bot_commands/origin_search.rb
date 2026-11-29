@@ -92,7 +92,7 @@ module BotCommands
     end
 
     def provide_characteristics
-      text = "Выбере характеристиру, которую хотите улучшить"
+      text = "Выбери характеристику, которую хочешь улучшить"
       options = keyboard_options(Characteristic.ordered)
       inline_keyboard = options.in_groups_of(2, false)
       inline_keyboard.append([go_back_button])

@@ -1,0 +1,17 @@
+en:
+  activerecord:
+    models:
+      source: "Source"
+    attributes:
+      source:
+        title: "Title"
+        code: "Code"
+        icon: "Icon"
+        books: "Books"
+        position: "Position"
+    errors:
+      models:
+        source:
+          attributes:
+            icon:
+              reserved: "is reserved by the feat list (🔢 🪄 🛡️ 🧬 🔗 ⭐ ✅ 🚫 📃 ℹ️)"

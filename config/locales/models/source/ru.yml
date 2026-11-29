@@ -1,0 +1,17 @@
+ru:
+  activerecord:
+    models:
+      source: "Источник"
+    attributes:
+      source:
+        title: "Название"
+        code: "Код"
+        icon: "Значок"
+        books: "Книги"
+        position: "Позиция"
+    errors:
+      models:
+        source:
+          attributes:
+            icon:
+              reserved: "занят значком списка черт (🔢 🪄 🛡️ 🧬 🔗 ⭐ ✅ 🚫 📃 ℹ️)"

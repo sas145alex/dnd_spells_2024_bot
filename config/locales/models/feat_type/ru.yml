@@ -1,0 +1,8 @@
+ru:
+  activerecord:
+    models:
+      feat_type: "Тип черты"
+    attributes:
+      feat_type:
+        title: "Название"
+        position: "Позиция"

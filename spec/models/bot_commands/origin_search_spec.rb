@@ -110,7 +110,7 @@ RSpec.describe BotCommands::OriginSearch do
       end
 
       expect(result).to eq(
-        text: "Выбере характеристиру, которую хотите улучшить",
+        text: "Выбери характеристику, которую хочешь улучшить",
         reply_markup: {
           inline_keyboard: options.in_groups_of(2, false) + [[{text: "Назад", callback_data: "go_back:go_back"}]]
         },
