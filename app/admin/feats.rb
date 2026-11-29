@@ -162,27 +162,15 @@ ActiveAdmin.register Feat do
   end
 
   batch_action :assign_source, form: -> { {source_id: Source.ordered.map { |source| [source.label, source.id] }} } do |ids, inputs|
-    source = Source.find(inputs[:source_id])
-    batch_action_collection.find(ids).each do |feat|
-      feat.update!(source: source, updated_by: current_admin_user)
-    end
-    redirect_to collection_path, notice: "Source «#{source.title}» assigned to #{ids.size} feats."
+    assign_to_feats(ids, :source, Source.find(inputs[:source_id]))
   end
 
   batch_action :assign_type, form: -> { {feat_type_id: FeatType.ordered.pluck(:title, :id)} } do |ids, inputs|
-    feat_type = FeatType.find(inputs[:feat_type_id])
-    batch_action_collection.find(ids).each do |feat|
-      feat.update!(feat_type: feat_type, updated_by: current_admin_user)
-    end
-    redirect_to collection_path, notice: "Type «#{feat_type.title}» assigned to #{ids.size} feats."
+    assign_to_feats(ids, :feat_type, FeatType.find(inputs[:feat_type_id]))
   end
 
   batch_action :assign_group, form: -> { {feat_group_id: [["— без группы —", ""]] + FeatGroup.ordered.pluck(:title, :id)} } do |ids, inputs|
-    feat_group = FeatGroup.find_by(id: inputs[:feat_group_id].presence)
-    batch_action_collection.find(ids).each do |feat|
-      feat.update!(feat_group: feat_group, updated_by: current_admin_user)
-    end
-    redirect_to collection_path, notice: "Group «#{feat_group&.title || '—'}» assigned to #{ids.size} feats."
+    assign_to_feats(ids, :feat_group, FeatGroup.find_by(id: inputs[:feat_group_id].presence))
   end
 
   member_action :publish, method: :get do
@@ -233,6 +221,14 @@ ActiveAdmin.register Feat do
     end
 
     private
+
+    def assign_to_feats(ids, attribute, record)
+      batch_action_collection.find(ids).each do |feat|
+        feat.update!(attribute => record, updated_by: current_admin_user)
+      end
+      label = Feat.human_attribute_name(attribute, locale: :en)
+      redirect_to collection_path, notice: "#{label} «#{record&.title || '—'}» assigned to #{ids.size} feats."
+    end
 
     def create_params
       attrs = permitted_params[:feat].to_h
