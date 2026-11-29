@@ -39,8 +39,7 @@ module BotCommands
 
     def render_list
       inline_keyboard = keyboard_options(paged_feats.map(&:decorate), title_method: :list_title).in_groups_of(1, false)
-      page_links = links_to_pages(paged_feats, PAGE_PREFIX)
-      inline_keyboard.append(page_links) if page_links.any?
+      append_page_links(inline_keyboard, paged_feats)
       inline_keyboard.append([filters_button, (reset_button if filters.active?)].compact)
       inline_keyboard.append([legend_button, sections_button])
 
@@ -71,18 +70,8 @@ module BotCommands
       {text: "#{LEGEND_SYMBOL} Значки", callback_data: "#{FeatLegend::CALLBACK_PREFIX}:#{paged_feats.current_page}"}
     end
 
-    def sections_button
-      {text: "Ко всем разделам", callback_data: "sections:"}
-    end
-
-    # A page past the end (filters narrowed since the page was shown, then "Назад") snaps to the
-    # last page instead of rendering an empty one.
     def paged_feats
-      @paged_feats ||= begin
-        paged = feats_scope.page(page).per(FEATS_PER_PAGE)
-        paged = feats_scope.page(paged.total_pages).per(FEATS_PER_PAGE) if paged.out_of_range? && paged.total_pages.positive?
-        paged
-      end
+      @paged_feats ||= paginate_clamped(feats_scope, page, FEATS_PER_PAGE)
     end
 
     def feats_scope

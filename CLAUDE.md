@@ -132,8 +132,11 @@ All bot commands live in `app/models/bot_commands/` and inherit `BaseCommand < A
   Rows already in the user's favorites are prefixed with `Favorites::Marks::SYMBOL` (one query per
   screen, keyed by GlobalID so PORO rows work too); pass `mark_favorites: false` where every row is a
   favorite anyway (`FavoritesList`). Build **every** record list through this helper so it gets marked.
-- `links_to_pages(paged_scope, page_prefix = "<callback_prefix>_page")` → the prev/next page row for
-  a Kaminari-paged screen (mention buttons come from `Presenters::MentionButtons.for` instead).
+- `links_to_pages(paged_scope, page_prefix = "<callback_prefix>_page", compact: false)` → the prev/next
+  page row for a Kaminari-paged screen (mention buttons come from `Presenters::MentionButtons.for`
+  instead); `append_page_links(keyboard, paged_scope, ...)` appends it only when non-empty, and
+  `paginate_clamped(scope, page, per_page)` snaps a page past the end to the last one.
+- `sections_button` → the "Ко всем разделам" button.
 - `go_back_button` → `Presenters::LeafCard::GO_BACK_BUTTON`, the one definition of the "Назад" button.
 - `selected_object` → `GlobalID::Locator.locate(gid_value)&.decorate` (already decorated).
 - `user` → the current `TelegramUser`, threaded in by every command that renders a card.

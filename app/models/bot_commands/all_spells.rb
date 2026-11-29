@@ -43,10 +43,9 @@ module BotCommands
       HTML
 
       inline_keyboard = options.in_groups_of(1, false)
-      page_links = links_to_pages(paged_spells)
-      inline_keyboard.append(page_links) if page_links.any?
+      append_page_links(inline_keyboard, paged_spells)
       inline_keyboard.append([link_to_filters])
-      inline_keyboard.append([link_to_sections])
+      inline_keyboard.append([sections_button])
       reply_markup = {inline_keyboard: inline_keyboard}
 
       {
@@ -65,10 +64,6 @@ module BotCommands
         text: "Фильтры #{FILTERS_PAGE_SYMBOL}",
         callback_data: "all_spells_filters:"
       }
-    end
-
-    def link_to_sections
-      {text: "Ко всем разделам", callback_data: "sections:"}
     end
 
     def invalid_input?

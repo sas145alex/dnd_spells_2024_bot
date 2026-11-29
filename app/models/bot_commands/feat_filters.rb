@@ -101,8 +101,7 @@ module BotCommands
 
     def render_values(dimension, value_page)
       values = Values.call(dimension)
-      paged = paginate(values, value_page.presence || 1)
-      paged = paginate(values, paged.total_pages) if paged.out_of_range? && paged.total_pages.positive?
+      paged = paginate_clamped(Kaminari.paginate_array(values), value_page.presence || 1, VALUES_PER_PAGE)
       selected = state.selected(dimension)
 
       options = paged.map do |value, label|
@@ -113,8 +112,7 @@ module BotCommands
       end
 
       inline_keyboard = options.in_groups_of(VALUE_COLUMNS, false)
-      page_links = value_page_links(dimension, paged)
-      inline_keyboard.append(page_links) if page_links.any?
+      append_page_links(inline_keyboard, paged, "#{callback_prefix}:#{dimension}", compact: true)
       if selected.any?
         inline_keyboard.append([{text: "Очистить «#{DIMENSIONS[dimension]}» #{RESET_SYMBOL}", callback_data: "#{CLEAR_PREFIX}:#{dimension}"}])
       end
@@ -131,23 +129,12 @@ module BotCommands
       {text: text, reply_markup: {inline_keyboard: inline_keyboard}, parse_mode: parse_mode}
     end
 
-    def paginate(values, page)
-      Kaminari.paginate_array(values).page(page).per(VALUES_PER_PAGE)
-    end
-
     def values_hint(dimension)
       if dimension.in?(State::SINGLE_VALUE_DIMENSIONS)
         "черты с требованием уровня не выше выбранного"
       else
         "можно выбрать несколько"
       end
-    end
-
-    def value_page_links(dimension, paged)
-      links = []
-      links << {text: PREVIOUS_PAGE_SYMBOL, callback_data: "#{callback_prefix}:#{dimension}:#{paged.prev_page}"} if paged.prev_page
-      links << {text: NEXT_PAGE_SYMBOL, callback_data: "#{callback_prefix}:#{dimension}:#{paged.next_page}"} if paged.next_page
-      links
     end
 
     def show_feats_button(text)

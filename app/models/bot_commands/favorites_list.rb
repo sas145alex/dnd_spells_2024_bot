@@ -37,8 +37,7 @@ module BotCommands
 
       options = keyboard_options(favorited_records, title_method: :global_search_title, mark_favorites: false)
       inline_keyboard = options.in_groups_of(1, false)
-      page_links = links_to_pages(paged_favorites)
-      inline_keyboard.append(page_links) if page_links.any?
+      append_page_links(inline_keyboard, paged_favorites)
       inline_keyboard.append([go_back_button])
 
       {
