@@ -42,7 +42,7 @@ RSpec.describe Source do
       it "explains the reservation" do
         record.valid?
 
-        expect(record.errors.details[:icon]).to include(error: :reserved)
+        expect(record.errors.details[:icon]).to include(a_hash_including(error: :reserved))
       end
     end
 

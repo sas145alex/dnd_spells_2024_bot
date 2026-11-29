@@ -14,4 +14,4 @@ en:
         source:
           attributes:
             icon:
-              reserved: "is reserved by the feat list (🔢 🪄 🛡️ 🧬 🔗 ⭐ ✅ 🚫 📃 ℹ️)"
+              reserved: "is reserved by the feat list (%{icons})"

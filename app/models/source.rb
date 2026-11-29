@@ -2,9 +2,6 @@
 # single book: `books` lists the titles the line covers. Shared by all content, wired to feats for now.
 class Source < ApplicationRecord
   VARIATION_SELECTOR = "\u{FE0F}".freeze
-  # Icons the feat list already uses for requirements and controls; a source wearing one would be
-  # indistinguishable on a button. Kept without U+FE0F, see .normalize_icon.
-  RESERVED_ICONS = %w[🔢 🪄 🛡 🧬 🔗 ⭐ ✅ 🚫 📃 ℹ].freeze
   CORE_CODE = "core2024".freeze
 
   has_many :feats, dependent: :restrict_with_error
@@ -28,6 +25,20 @@ class Source < ApplicationRecord
   def self.leading_icon(title)
     first = title.to_s.lstrip.each_grapheme_cluster.first
     first if first&.match?(/[\p{Extended_Pictographic}\p{So}\u{20E3}]/)
+  end
+
+  # Icons the feat list already uses for requirements and controls; a source wearing one would be
+  # indistinguishable on a button. Read from the constants that define them, so a new one is
+  # reserved without touching this list.
+  def self.reserved_icons
+    [
+      *FeatDecorator::REQUIREMENT_ICONS.values,
+      ::Favorites::Marks::SYMBOL,
+      BotCommands::FeatFilters::SELECTED_SYMBOL,
+      BotCommands::FeatFilters::RESET_SYMBOL,
+      BotCommands::BaseCommand::FILTERS_PAGE_SYMBOL,
+      BotCommands::FeatSearch::LEGEND_SYMBOL
+    ].map { |icon| normalize_icon(icon) }
   end
 
   def self.find_by_icon(icon)
@@ -62,9 +73,10 @@ class Source < ApplicationRecord
 
   def check_icon_not_reserved
     return if icon.blank?
-    return unless self.class.normalize_icon(icon).in?(RESERVED_ICONS)
+    reserved = self.class.reserved_icons
+    return unless self.class.normalize_icon(icon).in?(reserved)
 
-    errors.add(:icon, :reserved)
+    errors.add(:icon, :reserved, icons: reserved.join(" "))
   end
 
   def ensure_icon_unique

@@ -5,7 +5,7 @@ FactoryBot.define do
     sequence(:position)
 
     trait :with_icon do
-      # Animal emoji from U+1F400 on: unique per record and never one of Source::RESERVED_ICONS.
+      # Animal emoji from U+1F400 on: unique per record and never one of Source.reserved_icons.
       sequence(:icon) { |n| (0x1F400 + (n % 60)).chr(Encoding::UTF_8) }
     end
   end

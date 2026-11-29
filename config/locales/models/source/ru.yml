@@ -14,4 +14,4 @@ ru:
         source:
           attributes:
             icon:
-              reserved: "занят значком списка черт (🔢 🪄 🛡️ 🧬 🔗 ⭐ ✅ 🚫 📃 ℹ️)"
+              reserved: "занят значком списка черт (%{icons})"
