@@ -4,10 +4,17 @@ en:
       feat: "Feat"
     attributes:
       feat:
-        categories:
-          general: "General"
-          origin: "Origin"
-          fighting_style: "Fighting Style"
-          epic_boon: "Epic Boon"
-          dark_gift: "Dark Gift"
-          dragonmark: "Dragonmark"
+        feat_type: "Type"
+        source: "Source"
+        feat_group: "Group"
+        min_level: "Min. level"
+        requirement_kinds: "Requirement kinds"
+        requirements:
+          none: "No special requirements"
+          ability_score: "High ability score"
+          spellcasting: "Spellcaster"
+          martial: "Martial features"
+          proficiency: "Equipment training"
+          species: "Species"
+          feat: "Another feat"
+          setting: "Campaign setting"

@@ -2,7 +2,7 @@ module BotCommands
   class BaseCommand < ApplicationOperation
     PREVIOUS_PAGE_SYMBOL = "⬅️".freeze
     NEXT_PAGE_SYMBOL = "➡️".freeze
-    FILTERS_PAGE_SYMBOL = "📃".freeze
+    FILTERS_PAGE_SYMBOL = BotIcons::FILTERS
     SEARCH_BY_CHARACTERISTIC_SUBCOMMAND = {text: "Поиск по хар-ке", value: "search_by_characteristic"}.freeze
 
     private
@@ -27,15 +27,38 @@ module BotCommands
       Presenters::LeafCard::GO_BACK_BUTTON
     end
 
-    def links_to_pages(paged_scope, page_prefix = "#{callback_prefix}_page")
+    def sections_button
+      {text: "Ко всем разделам", callback_data: "sections:"}
+    end
+
+    # Kaminari's prev_page/next_page are nil past either end, including an empty result (where
+    # last_page? is false and would offer a bogus "next"). `compact:` drops the words for screens
+    # with narrow, multi-column keyboards.
+    def links_to_pages(paged_scope, page_prefix = "#{callback_prefix}_page", compact: false)
       links = []
-      unless paged_scope.first_page?
-        links << {text: "#{PREVIOUS_PAGE_SYMBOL} Предыдущая страница", callback_data: "#{page_prefix}:#{paged_scope.current_page - 1}"}
+      if paged_scope.prev_page
+        text = compact ? PREVIOUS_PAGE_SYMBOL : "#{PREVIOUS_PAGE_SYMBOL} Предыдущая страница"
+        links << {text: text, callback_data: "#{page_prefix}:#{paged_scope.prev_page}"}
       end
-      unless paged_scope.last_page?
-        links << {text: "Следующая страница #{NEXT_PAGE_SYMBOL}", callback_data: "#{page_prefix}:#{paged_scope.current_page + 1}"}
+      if paged_scope.next_page
+        text = compact ? NEXT_PAGE_SYMBOL : "Следующая страница #{NEXT_PAGE_SYMBOL}"
+        links << {text: text, callback_data: "#{page_prefix}:#{paged_scope.next_page}"}
       end
       links
+    end
+
+    def append_page_links(inline_keyboard, paged_scope, ...)
+      page_links = links_to_pages(paged_scope, ...)
+      inline_keyboard.append(page_links) if page_links.any?
+    end
+
+    # A page past the end (the list shrank since the page was shown, then "Назад") snaps to the
+    # last page instead of rendering an empty one.
+    def paginate_clamped(scope, page, per_page)
+      paged = scope.page(page).per(per_page)
+      return paged unless paged.out_of_range? && paged.total_pages.positive?
+
+      scope.page(paged.total_pages).per(per_page)
     end
 
     # `mark_favorites: false` is for screens where every row is a favorite anyway (the favorites

@@ -12,7 +12,9 @@ class Characteristic < ApplicationRecord
     if: :published?,
     allow_blank: true
 
-  scope :ordered, -> { order(title: :asc) }
+  CANONICAL_ORDER = %w[Strength Dexterity Constitution Intelligence Wisdom Charisma].freeze
+
+  scope :ordered, -> { in_order_of(:original_title, CANONICAL_ORDER, filter: false).order(:title) }
 
   before_validation :strip_title
   before_validation :strip_original_title

@@ -1,0 +1,8 @@
+en:
+  activerecord:
+    models:
+      feat_group: "Feat group"
+    attributes:
+      feat_group:
+        title: "Title"
+        position: "Position"

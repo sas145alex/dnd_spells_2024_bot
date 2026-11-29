@@ -50,5 +50,26 @@ RSpec.describe Characteristic do
     let!(:first) { create(:characteristic, title: "A title") }
 
     it { is_expected.to eq([first, second]) }
+
+    context "with the six abilities" do
+      subject { described_class.ordered.where(id: abilities.map(&:id)).map(&:original_title) }
+
+      let!(:abilities) do
+        %w[Charisma Wisdom Intelligence Constitution Dexterity Strength].map do |original_title|
+          create(:characteristic, original_title: original_title)
+        end
+      end
+
+      it { is_expected.to eq(%w[Strength Dexterity Constitution Intelligence Wisdom Charisma]) }
+    end
+
+    context "with an ability and a characteristic outside the canonical list" do
+      subject { described_class.ordered.where(id: [other.id, strength.id]) }
+
+      let!(:other) { create(:characteristic, title: "Ааа", original_title: "Luck") }
+      let!(:strength) { create(:characteristic, title: "Яяя", original_title: "Strength") }
+
+      it { is_expected.to eq([strength, other]) }
+    end
   end
 end

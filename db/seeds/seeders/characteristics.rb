@@ -2,7 +2,7 @@ attrs = [
   {title: "Сила", original_title: "Strength", description: "Strength"},
   {title: "Ловкость", original_title: "Dexterity", description: "Dexterity"},
   {title: "Телосложение", original_title: "Constitution", description: "Constitution"},
-  {title: "Интелект", original_title: "Intelligence", description: "Intelligence"},
+  {title: "Интеллект", original_title: "Intelligence", description: "Intelligence"},
   {title: "Мудрость", original_title: "Wisdom", description: "Wisdom"},
   {title: "Харизма", original_title: "Charisma", description: "Charisma"}
 ]

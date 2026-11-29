@@ -199,6 +199,89 @@ RSpec.describe TelegramController do
     end
   end
 
+  describe "the feat section" do
+    let!(:feats) { create_list(:feat, 12, published_at: Time.current) }
+    let(:source) { create(:source) }
+    let(:session) { TelegramController.session_store.read("#{bot.username}:#{external_id}") || {} }
+
+    def callback(data)
+      {
+        "callback_query" => {
+          "id" => "1",
+          "data" => data,
+          "from" => {"id" => external_id},
+          "message" => {"chat" => {"id" => external_id}, "message_id" => 5}
+        }
+      }
+    end
+
+    def press(data)
+      described_class.dispatch(bot, callback(data))
+    end
+
+    %w[feat_page:2 feat_reset: feat_legend:1 feat_filters: feat_filters:source feat_filter_clear:all].each do |data|
+      context "for the #{data} callback" do
+        let(:update) { callback(data) }
+
+        it "edits the message" do
+          dispatch
+
+          expect(bot.requests[:editMessageText]).to be_present
+        end
+      end
+    end
+
+    context "for the feat_filter_set callback" do
+      let(:update) { callback("feat_filter_set:source:1:#{source.id}") }
+
+      before { feats.first.update!(source: source) }
+
+      it "edits the message and stores the filter" do
+        dispatch
+
+        expect(bot.requests[:editMessageText].last).to include(text: include("Фильтр «Источник»"))
+        expect(session["feat_filters"]).to eq("source" => [source.id.to_s])
+      end
+    end
+
+    it "returns from a card to the list page it was opened from" do
+      press("feat:")
+      press("feat_page:2")
+      press("feat:#{feats.first.to_global_id}")
+      press("go_back:go_back")
+
+      expect(bot.requests[:editMessageText].last).to include(text: include("<b>Страница:</b> 2 / 2"))
+    end
+
+    it "remembers a reset as the plain first page" do
+      press("feat_reset:")
+
+      expect(session["history_stack"].last).to eq({action: "feat_page_callback_query", input_value: ""})
+    end
+
+    it "keeps the filter screens and the legend out of the history" do
+      press("feat:")
+      press("feat_legend:1")
+      press("feat_filters:")
+      press("feat_filters:source")
+      press("feat_filter_set:source:1:#{source.id}")
+      press("feat_filter_clear:source")
+
+      expect(session["history_stack"]).to eq([{action: "feat_callback_query", input_value: ""}])
+    end
+
+    it "keeps the filters across updates" do
+      feats.first.update!(source: source)
+      press("feat_filter_set:source:1:#{source.id}")
+      press("feat_filter_set:level:1:4")
+      press("sections:")
+      press("feat:")
+
+      expect(session["feat_filters"]).to eq("source" => [source.id.to_s], "level" => ["4"])
+      expect(bot.requests[:editMessageText].last).to include(text: include("<b>Найдено:</b> 1"))
+    end
+  end
+
   describe "the all_spells callback query" do
     let(:update) do
       {
