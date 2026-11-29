@@ -94,7 +94,7 @@ module BotCommands
         when "req"
           values & ::Feat::REQUIREMENT_FILTER_VALUES
         when "level"
-          values.select { |value| value.match?(/\A\d+\z/) && value.to_i.in?(1..20) }
+          values.select { |value| value.match?(/\A\d+\z/) && value.to_i.in?(::Feat::LEVELS) }
         else
           ids = values.select { |value| value.match?(/\A\d+\z/) }
           existing = RECORD_DIMENSIONS.fetch(dimension).constantize.where(id: ids).pluck(:id).map(&:to_s)

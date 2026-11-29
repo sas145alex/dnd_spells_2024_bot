@@ -168,11 +168,7 @@ class Feat::Prefill < ApplicationOperation
   end
 
   def raising_ability_ids
-    @raising_ability_ids ||= Segment
-      .where(resource_type: "Feat", attribute_resource_type: "Characteristic")
-      .distinct
-      .pluck(:resource_id)
-      .to_set
+    @raising_ability_ids ||= Segment.feat_abilities.distinct.pluck(:resource_id).to_set
   end
 
   def sources

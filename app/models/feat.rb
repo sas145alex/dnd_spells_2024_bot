@@ -14,6 +14,7 @@ class Feat < ApplicationRecord
   # martial = Fighting Style / Weapon Mastery, proficiency = armor, shield or weapon training,
   # species = a specific species, feat = another feat (a specific one, any of a group, N of a group),
   # setting = a campaign in a given setting. Prohibitions ("can't have another …") are not kinds.
+  LEVELS = (1..20)
   REQUIREMENT_KINDS = %w[ability_score spellcasting martial proficiency species feat setting].freeze
   # A filter value (not a stored kind) matching feats whose requirement_kinds is empty.
   NO_REQUIREMENTS = "none".freeze
@@ -39,7 +40,7 @@ class Feat < ApplicationRecord
     length: {minimum: 5, maximum: 5000},
     if: :published?,
     allow_blank: true
-  validates :min_level, numericality: {only_integer: true, in: 1..20}, allow_nil: true
+  validates :min_level, numericality: {only_integer: true, in: LEVELS}, allow_nil: true
   validate :check_requirement_kinds_known
 
   scope :ordered, -> { order(:title) }

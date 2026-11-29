@@ -35,9 +35,7 @@ module BotCommands
       # A subquery, not a JOIN: a feat raising two of the picked abilities must stay one row, and
       # the page count must not double count it.
       def raising_ability(characteristic_ids)
-        Segment
-          .where(resource_type: "Feat", attribute_resource_type: "Characteristic", attribute_resource_id: characteristic_ids)
-          .select(:resource_id)
+        Segment.feat_abilities.where(attribute_resource_id: characteristic_ids).select(:resource_id)
       end
     end
   end

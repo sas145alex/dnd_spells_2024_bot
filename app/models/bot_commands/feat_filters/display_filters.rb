@@ -13,10 +13,10 @@ module BotCommands
         return "" if filters.blank?
 
         lines = ["<b>Фильтров выбрано: #{filters.size}</b>"]
-        FeatFilters::DIMENSIONS.each_key do |dimension|
+        FeatFilters::DIMENSIONS.each do |dimension, title|
           next if filters[dimension].blank?
 
-          lines << "#{lines.size}. <b>#{FeatFilters::DIMENSIONS[dimension]}</b>: <i>#{ERB::Util.html_escape(value_text(dimension))}</i>"
+          lines << "#{lines.size}. <b>#{title}</b>: <i>#{ERB::Util.html_escape(value_text(dimension))}</i>"
         end
         lines.join("\n")
       end

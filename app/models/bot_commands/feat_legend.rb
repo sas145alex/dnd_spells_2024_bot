@@ -41,7 +41,7 @@ module BotCommands
     # Only the sources published feats come from, so the legend never explains an icon the list
     # cannot show.
     def source_lines
-      Source.ordered.where(id: ::Feat.published.unscope(:order).select(:source_id)).map do |source|
+      Source.ordered.where(id: ::Feat.published.select(:source_id)).map do |source|
         title = ERB::Util.html_escape(source.title)
         books = ERB::Util.html_escape(source.books) if source.books.present?
         if source.icon.present?

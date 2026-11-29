@@ -4,8 +4,6 @@ module BotCommands
     # string stored in State and sent in callback_data). `only:` limits the list to the given
     # values — used to label what is selected, which may no longer occur among published feats.
     class Values < ApplicationOperation
-      FIRST_LEVEL = 1
-
       def initialize(dimension, only: nil)
         @dimension = dimension
         @only = only&.map(&:to_s)
@@ -22,10 +20,6 @@ module BotCommands
         else []
         end
         only ? pairs.select { |value, _| value.in?(only) } : pairs
-      end
-
-      def self.level_label(level)
-        "#{level}-й уровень"
       end
 
       private
@@ -46,12 +40,12 @@ module BotCommands
 
       # Level 1 plus every distinct requirement; "available at N" is min_level ≤ N.
       def level_pairs
-        levels = only ? only.map(&:to_i) : [FIRST_LEVEL] + published_feats.where.not(min_level: nil).distinct.pluck(:min_level)
-        levels.uniq.sort.map { |level| [level.to_s, self.class.level_label(level)] }
+        levels = [::Feat::LEVELS.min] + published_feats.where.not(min_level: nil).distinct.pluck(:min_level)
+        levels.uniq.sort.map { |level| [level.to_s, "#{level}-й уровень"] }
       end
 
       def published_feats
-        ::Feat.published.unscope(:order)
+        ::Feat.published
       end
     end
   end
