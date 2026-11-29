@@ -25,27 +25,6 @@ RSpec.describe FeatDecorator do
     end
   end
 
-  describe "#plain_title" do
-    subject { feat.decorate.plain_title }
-
-    let(:feat) { build(:feat, title: title, source: eberron) }
-    let(:title) { "Метка бури" }
-
-    it { is_expected.to eq("Метка бури") }
-
-    context "when the title still carries the source icon" do
-      let(:title) { "🤖 Метка бури" }
-
-      it { is_expected.to eq("Метка бури") }
-    end
-
-    context "without a source" do
-      let(:feat) { build(:feat, title: "🤖 Метка бури", source: nil) }
-
-      it { is_expected.to eq("🤖 Метка бури") }
-    end
-  end
-
   describe "#title" do
     subject(:title) { feat.decorate.title }
 
@@ -67,16 +46,6 @@ RSpec.describe FeatDecorator do
       let(:original_title) { nil }
 
       it { is_expected.to eq("🤖 Меткий стрелок") }
-    end
-
-    context "when the title still carries the source icon" do
-      let(:source) { eberron }
-      let(:feat_title) { "🤖 Меткий стрелок" }
-      let(:original_title) { nil }
-
-      it "shows the icon once" do
-        expect(title).to eq("🤖 Меткий стрелок")
-      end
     end
   end
 

@@ -1,8 +1,8 @@
 # One-off initial markup of the structured feat columns (source, type, min_level,
 # requirement_kinds) from the title icon and the description header, for a content manager to
 # review in the admin afterwards. Dry-run by default; `apply: true` writes. Fills only empty
-# fields (and refines the type only while it still is the one the legacy category gave), so a
-# second run after manual corrections changes nothing; `overwrite: true` recomputes everything.
+# fields, so a second run after manual corrections changes nothing. The type is never empty, so it
+# is taken from the header only with `overwrite: true`, which recomputes everything.
 class Feat::Prefill < ApplicationOperation
   ORIGIN_TYPE = "Черта происхождения".freeze
   EPIC_BOON_TYPE = "Эпический дар".freeze
@@ -98,7 +98,7 @@ class Feat::Prefill < ApplicationOperation
     end
 
     type = parsed[:type_title] && feat_types[parsed[:type_title]]
-    attributes[:feat_type] = type if type && (overwrite || feat.feat_type_id == default_type_id(feat))
+    attributes[:feat_type] = type if type && overwrite
     attributes[:min_level] = parsed[:min_level] if feat.min_level.nil? || overwrite
     attributes[:requirement_kinds] = parsed[:requirement_kinds] if feat.requirement_kinds.empty? || overwrite
     attributes
@@ -109,16 +109,6 @@ class Feat::Prefill < ApplicationOperation
     return core_source if icon.nil?
 
     sources.detect { |source| source.icon.present? && Source.normalize_icon(source.icon) == Source.normalize_icon(icon) }
-  end
-
-  def default_type_id(feat)
-    feat_types[Feat::CATEGORY_FEAT_TYPES[legacy_categories[feat.id]]]&.id
-  end
-
-  # The model ignores `category` (feat_type replaced it), but the column still holds the value the
-  # type started from, which tells an untouched type from one a person already corrected.
-  def legacy_categories
-    @legacy_categories ||= Feat.unscoped.pluck(:id, Arel.sql("feats.category")).to_h
   end
 
   def collect_anomalies(feat, parsed, anomalies)

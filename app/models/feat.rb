@@ -6,9 +6,6 @@ class Feat < ApplicationRecord
   include WhoDidItable
   include PgSearch::Model
 
-  # Replaced by feat_type; the column is dropped once production stops reading it.
-  self.ignored_columns += %w[category]
-
   # What a feat's prerequisite is about, as printed in its header. Order is the display order:
   # ability_score = an ability score of 13+, spellcasting = Spellcasting / Pact Magic,
   # martial = Fighting Style / Weapon Mastery, proficiency = armor, shield or weapon training,
@@ -19,7 +16,7 @@ class Feat < ApplicationRecord
   # A filter value (not a stored kind) matching feats whose requirement_kinds is empty.
   NO_REQUIREMENTS = "none".freeze
   REQUIREMENT_FILTER_VALUES = [NO_REQUIREMENTS, *REQUIREMENT_KINDS].freeze
-  # The legacy `category` value → the FeatType it starts as (CSV import, prefill).
+  # The `category` column of the seed CSV → the FeatType it imports as.
   CATEGORY_FEAT_TYPES = {
     "general" => "Общая черта",
     "origin" => "Черта происхождения",
