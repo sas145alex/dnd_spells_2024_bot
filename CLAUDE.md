@@ -9,7 +9,7 @@ managing content. Bot replies are in Russian; D&D terms are bilingual (RU title 
 
 | Concern | Choice |
 | --- | --- |
-| Language / framework | Ruby **4.0.7** (`.ruby-version`), Rails **8.1.4** |
+| Language / framework | Ruby **4.0.10** (`.ruby-version`), Rails **8.1.4** |
 | Database | PostgreSQL 18 (prod `postgres:18` accessory; local dev 18) |
 | Solid stack | `solid_cache`, `solid_queue`, `solid_cable` — **all on the primary Postgres DB** (`config/database.yml`) |
 | Bot | `telegram-bot` (telegram-bot-rb) |
