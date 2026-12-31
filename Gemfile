@@ -56,7 +56,7 @@ gem "solid_queue", "~> 1.3"
 gem "solid_cable", "~> 4.0"
 
 # Deploy & APM
-gem "kamal", "~> 2.10", require: false
+gem "kamal", "~> 2.13", require: false
 gem "thruster", "~> 0.1", require: false
 gem "newrelic_rpm", "~> 10.1"
 
