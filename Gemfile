@@ -6,7 +6,7 @@ ruby "4.0.10"
 # Core
 gem "rails", "~> 8.1"
 gem "pg", "~> 1.1"
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.2"
 
 # Asset pipeline & JS
 gem "sprockets-rails", "~> 3.5"
