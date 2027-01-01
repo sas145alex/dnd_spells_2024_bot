@@ -67,7 +67,7 @@ group :development, :test do
   gem "observer", "~> 0.1" # for ffaker
   gem "timecop", "~> 0.9"
   gem "dotenv", "~> 3.1"
-  gem "debug", "~> 1.11", platforms: %i[mri windows], require: "debug/prelude"
+  gem "debug", "~> 1.13", platforms: %i[mri windows], require: "debug/prelude"
   gem "brakeman", "~> 8.0", require: false
 end
 
