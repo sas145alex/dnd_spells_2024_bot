@@ -532,7 +532,7 @@ GEM
       httpclient (~> 2.7)
     terminal-table (4.1.0)
       unicode-display_width (>= 1.1.1, < 4)
-    test-prof (1.7.0)
+    test-prof (1.7.1)
       logger
     thor (1.5.0)
     thruster (0.1.28)
@@ -625,7 +625,7 @@ DEPENDENCIES
   sprockets-rails (~> 3.5)
   stackprof (~> 0.2)
   telegram-bot (~> 0.16)
-  test-prof (~> 1.0)
+  test-prof (~> 1.7)
   thruster (~> 0.1)
   timecop (~> 0.9)
   tzinfo-data
