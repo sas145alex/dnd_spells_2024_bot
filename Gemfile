@@ -82,6 +82,6 @@ end
 group :test do
   gem "database_cleaner-active_record", "~> 2.2"
   gem "test-prof", "~> 1.0"
-  gem "webmock", "~> 4.0"
+  gem "webmock", "~> 6.0"
   gem "simplecov", "~> 1.3", require: false
 end
